@@ -92,8 +92,11 @@ function initLocationSwitcher() {
 }
 
 function initTestimonialCarousel() {
+  const viewport = document.getElementById('testimonialViewport');
   const track = document.getElementById('testimonialTrack');
-  if (!track) return;
+  const dragProgress = document.getElementById('testimonialDragProgress');
+  const dragProgressFill = document.getElementById('testimonialDragProgressFill');
+  if (!viewport || !track) return;
 
   const slides = Array.from(track.querySelectorAll(':scope > .testimonial-card'));
   if (slides.length === 0) return;
@@ -119,6 +122,96 @@ function initTestimonialCarousel() {
     '--marquee-distance',
     `${originalSet.getBoundingClientRect().width}px`
   );
+
+  let dragState = null;
+
+  function getMarqueeDistance() {
+    return originalSet.getBoundingClientRect().width;
+  }
+
+  function wrapPosition(position, distance) {
+    const wrapped = ((position % distance) + distance) % distance;
+    return wrapped === 0 ? 0 : wrapped - distance;
+  }
+
+  function getProgress(position, distance) {
+    return (((-position % distance) + distance) % distance) / distance;
+  }
+
+  function updateDragProgress(position, distance) {
+    const progress = getProgress(position, distance);
+    if (dragProgressFill) dragProgressFill.style.width = `${progress * 100}%`;
+    dragProgress?.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
+  }
+
+  function finishDrag(event) {
+    if (!dragState || (event && event.pointerId !== dragState.pointerId)) return;
+
+    const finishedDrag = dragState;
+    dragState = null;
+    viewport.classList.remove('is-dragging');
+    if (dragProgress) dragProgress.hidden = true;
+
+    const progress = getProgress(finishedDrag.currentPosition, finishedDrag.distance);
+    track.style.animationName = 'none';
+    track.style.transform = `translate3d(${finishedDrag.currentPosition}px, 0, 0)`;
+    track.offsetWidth;
+    track.style.animationDelay = `-${progress * finishedDrag.duration}ms`;
+    track.style.transform = '';
+    track.style.animationName = '';
+  }
+
+  viewport.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+
+    const distance = getMarqueeDistance();
+    if (distance <= 0) return;
+
+    const transform = window.getComputedStyle(track).transform;
+    const values = transform === 'none'
+      ? []
+      : transform.slice(transform.indexOf('(') + 1, -1).split(',').map(Number);
+    const currentPosition = transform.startsWith('matrix3d(')
+      ? values[12] || 0
+      : values[4] || 0;
+    const durationText = window.getComputedStyle(track).animationDuration;
+    const durationValue = parseFloat(durationText) || 52;
+    const duration = durationText.endsWith('ms')
+      ? durationValue
+      : durationValue * 1000;
+
+    dragState = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startPosition: currentPosition,
+      currentPosition,
+      distance,
+      duration,
+    };
+
+    track.style.animationName = 'none';
+    track.style.transform = `translate3d(${currentPosition}px, 0, 0)`;
+    viewport.classList.add('is-dragging');
+    if (dragProgress) dragProgress.hidden = false;
+    updateDragProgress(currentPosition, distance);
+    viewport.setPointerCapture(event.pointerId);
+    if (event.pointerType === 'mouse') event.preventDefault();
+  });
+
+  viewport.addEventListener('pointermove', (event) => {
+    if (!dragState || event.pointerId !== dragState.pointerId) return;
+
+    dragState.currentPosition = wrapPosition(
+      dragState.startPosition + event.clientX - dragState.startX,
+      dragState.distance
+    );
+    track.style.transform = `translate3d(${dragState.currentPosition}px, 0, 0)`;
+    updateDragProgress(dragState.currentPosition, dragState.distance);
+  });
+
+  viewport.addEventListener('pointerup', finishDrag);
+  viewport.addEventListener('pointercancel', finishDrag);
+  viewport.addEventListener('lostpointercapture', finishDrag);
 
   window.addEventListener('resize', () => {
     window.requestAnimationFrame(() => {
@@ -169,7 +262,12 @@ function initScrollReveal() {
         currentObserver.unobserve(entry.target);
       });
     },
-    { threshold: 0.12, rootMargin: '0px 0px -36px 0px' }
+    {
+      threshold: 0.12,
+      rootMargin: window.matchMedia('(max-width: 600px)').matches
+        ? '0px 0px 120px 0px'
+        : '0px 0px -36px 0px',
+    }
   );
 
   revealElements.forEach((element) => {

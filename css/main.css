@@ -1761,6 +1761,35 @@ blockquote {
   width: 100vw;
   margin-left: calc(50% - 50vw);
   overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.testimonial-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.testimonial-drag-progress {
+  width: min(240px, 58vw);
+  height: 4px;
+  margin: 0.9rem auto 0;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background-color: #f0ddce;
+}
+
+.testimonial-drag-progress[hidden] {
+  display: none;
+}
+
+.testimonial-drag-progress span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--crimson);
 }
 
 .testimonial-track {
