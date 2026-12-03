@@ -511,15 +511,15 @@ blockquote {
 }
 
 .category-card {
-  width: 156px;
+  width: 140px;
   border: 3px solid transparent;
   background-color: var(--crimson);
   border-radius: 26px;
-  padding: 0.7rem 0.7rem 0.85rem;
+  padding: 0.45rem 0.55rem 0.65rem;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.3rem;
   cursor: pointer;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -535,10 +535,10 @@ blockquote {
 
 .category-thumb {
   width: 100%;
-  height: 110px;
+  height: 94px;
+  margin-top: -1.1rem;
   background-color: transparent;
-  border-radius: 18px;
-  padding: 0.45rem;
+  padding: 0.2rem;
   display: grid;
   place-items: center;
   overflow: visible;
@@ -549,11 +549,12 @@ blockquote {
   height: 100%;
   object-fit: contain;
   transition: transform 0.24s ease;
+  transform: translateY(-0.75rem) scale(1.05);
 }
 
 .category-card:hover .category-thumb img,
 .category-card:focus-visible .category-thumb img {
-  transform: translateY(-5px);
+  transform: translateY(-1.35rem) scale(1.08);
 }
 
 .category-label {
@@ -1236,11 +1237,11 @@ blockquote {
   }
 
   .category-card {
-    width: 128px;
+    width: 116px;
   }
 
   .category-thumb {
-    height: 88px;
+    height: 80px;
   }
 
   .map-overlay {
@@ -1527,16 +1528,26 @@ blockquote {
   .category-card {
     width: auto;
     gap: 0.1rem;
-    padding: 0.25rem;
+    padding: 0.2rem 0.15rem 0.3rem;
     border-width: 1px;
     border-radius: 10px;
   }
 
   .category-thumb {
-    height: 2.8rem;
+    height: 3rem;
+    margin-top: -0.55rem;
     padding: 0;
     border-radius: 7px;
     background: transparent;
+  }
+
+  .category-thumb img {
+    transform: translateY(-0.35rem) scale(1.08);
+  }
+
+  .category-card:hover .category-thumb img,
+  .category-card:focus-visible .category-thumb img {
+    transform: translateY(-0.75rem) scale(1.12);
   }
 
   .category-label {
