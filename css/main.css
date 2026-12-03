@@ -1356,6 +1356,7 @@ blockquote {
     width: clamp(82px, 25vw, 112px);
     height: clamp(82px, 25vw, 112px);
     margin: 0;
+    animation: mobile-dimsum-float 4.8s ease-in-out infinite;
   }
 
   .hero-deco--left {
@@ -1366,14 +1367,11 @@ blockquote {
   .hero-deco--right {
     top: 4rem;
     right: -2.8rem;
+    animation-delay: -2.4s;
   }
 
-  .hero-deco-backdrop,
-  .hero-deco--right .hero-deco-backdrop {
-    inset: 12% 8% 2% 12%;
-    border-radius: 38% 62% 48% 52%;
-    opacity: 0.42;
-    transform: rotate(-8deg);
+  .hero-deco-backdrop {
+    display: none;
   }
 
   .hero-deco-frame {
@@ -1386,6 +1384,17 @@ blockquote {
 
   .hero-deco-frame img {
     transform: scale(1.15);
+  }
+
+  @keyframes mobile-dimsum-float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) rotate(-2deg);
+    }
+
+    50% {
+      transform: translate3d(0, -10px, 0) rotate(2deg);
+    }
   }
 
   .hero-motto {
