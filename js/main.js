@@ -117,121 +117,42 @@ function initLocationSwitcher() {
 }
 
 function initTestimonialCarousel() {
-  const viewport = document.getElementById('testimonialViewport');
-  const carousel = viewport?.closest('.testimonials-shell') || viewport;
   const track = document.getElementById('testimonialTrack');
-  const currentEl = document.getElementById('testimonialCurrent');
-  const totalEl = document.getElementById('testimonialTotal');
-  const countEl = document.getElementById('testimonialCount');
-  const previousBtn = document.getElementById('testimonialPrev');
-  const nextBtn = document.getElementById('testimonialNext');
-  const pauseBtn = document.getElementById('testimonialPause');
+  if (!track) return;
 
-  if (!viewport || !track) return;
-
-  const slides = Array.from(track.querySelectorAll('.testimonial-card'));
+  const slides = Array.from(track.querySelectorAll(':scope > .testimonial-card'));
   if (slides.length === 0) return;
 
-  const prefersReducedMotion = window.matchMedia(
-    '(prefers-reduced-motion: reduce)'
-  ).matches;
-  let activeIndex = 0;
-  let manuallyPaused = prefersReducedMotion;
-  let isHovered = false;
-  let isFocused = false;
-  let timer = null;
+  slides.forEach((slide, slideIndex) => {
+    slide.setAttribute('role', 'group');
+    slide.setAttribute('aria-roledescription', 'slide');
+    slide.setAttribute('aria-label', `Testimoni ${slideIndex + 1} dari ${slides.length}`);
+  });
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  function updateSlide(index) {
-    activeIndex = (index + slides.length) % slides.length;
-    track.style.transform = `translateX(-${activeIndex * 100}%)`;
+  const originalSet = document.createElement('div');
+  originalSet.className = 'testimonial-set';
+  originalSet.append(...slides);
 
-    slides.forEach((slide, slideIndex) => {
-      slide.setAttribute('role', 'group');
-      slide.setAttribute('aria-roledescription', 'slide');
-      slide.setAttribute('aria-label', `Testimoni ${slideIndex + 1} dari ${slides.length}`);
-      slide.setAttribute('aria-hidden', String(slideIndex !== activeIndex));
-    });
+  const duplicateSet = originalSet.cloneNode(true);
+  duplicateSet.classList.add('testimonial-set--duplicate');
+  duplicateSet.setAttribute('aria-hidden', 'true');
 
-    if (currentEl) currentEl.textContent = String(activeIndex + 1).padStart(2, '0');
-    if (totalEl) totalEl.textContent = String(slides.length).padStart(2, '0');
-    countEl?.setAttribute('aria-label', `Testimoni ${activeIndex + 1} dari ${slides.length}`);
-  }
+  track.replaceChildren(originalSet, duplicateSet);
+  track.classList.add('is-carousel-ready');
+  track.style.setProperty(
+    '--marquee-distance',
+    `${originalSet.getBoundingClientRect().width}px`
+  );
 
-  function resetTimer() {
-    window.clearInterval(timer);
-    timer = null;
-
-    if (
-      prefersReducedMotion ||
-      manuallyPaused ||
-      isHovered ||
-      isFocused ||
-      document.hidden ||
-      slides.length < 2
-    ) {
-      return;
-    }
-
-    timer = window.setInterval(() => updateSlide(activeIndex + 1), 5600);
-  }
-
-  updateSlide(0);
-  if (pauseBtn) {
-    pauseBtn.hidden = prefersReducedMotion || slides.length < 2;
-    pauseBtn.addEventListener('click', () => {
-      manuallyPaused = !manuallyPaused;
-      pauseBtn.textContent = manuallyPaused ? 'Putar' : 'Jeda';
-      pauseBtn.setAttribute(
-        'aria-label',
-        manuallyPaused ? 'Putar otomatis carousel testimoni' : 'Jeda carousel testimoni'
+  window.addEventListener('resize', () => {
+    window.requestAnimationFrame(() => {
+      track.style.setProperty(
+        '--marquee-distance',
+        `${originalSet.getBoundingClientRect().width}px`
       );
-      resetTimer();
     });
-  }
-
-  previousBtn?.addEventListener('click', () => {
-    updateSlide(activeIndex - 1);
-    resetTimer();
   });
-
-  nextBtn?.addEventListener('click', () => {
-    updateSlide(activeIndex + 1);
-    resetTimer();
-  });
-
-  viewport.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      updateSlide(activeIndex - 1);
-      resetTimer();
-    } else if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      updateSlide(activeIndex + 1);
-      resetTimer();
-    }
-  });
-
-  carousel.addEventListener('pointerenter', () => {
-    isHovered = true;
-    resetTimer();
-  });
-  carousel.addEventListener('pointerleave', () => {
-    isHovered = false;
-    resetTimer();
-  });
-  carousel.addEventListener('focusin', () => {
-    isFocused = true;
-    resetTimer();
-  });
-  carousel.addEventListener('focusout', (event) => {
-    if (!carousel.contains(event.relatedTarget)) {
-      isFocused = false;
-      resetTimer();
-    }
-  });
-  document.addEventListener('visibilitychange', resetTimer);
-
-  resetTimer();
 }
 
 function initScrollReveal() {
