@@ -3,7 +3,7 @@
  */
 
 // Isi dengan nomor WhatsApp aktif (format internasional tanpa "+", misal: "6281234567890")
-const WHATSAPP_NUMBER = '';
+const WHATSAPP_NUMBER = '628581011-375';
 
 const MENU_ITEMS = [
   { id: 'cake-mini', name: 'Dimsum Cake Mini', price: 55000 },
