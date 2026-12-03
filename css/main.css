@@ -2140,22 +2140,23 @@ blockquote {
   }
 
   .testimonials-band .testimonial-card {
-    min-height: 190px;
-    padding: 1.3rem 1.25rem;
-    border-radius: 26px;
+    min-height: 160px;
+    padding: 1rem 1.1rem;
+    border-radius: 22px;
   }
 
   .testimonials-band .stars svg {
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
   }
 
   .testimonials-band .testimonial-quote {
-    font-size: 1rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
   }
 
   .testimonials-band .testimonial-author {
-    font-size: 0.78rem;
+    font-size: 0.72rem;
   }
 
   .testimonial-set {
