@@ -33,31 +33,6 @@ function formatRupiah(amount) {
   return `Rp ${amount.toLocaleString('id-ID')}`;
 }
 
-function initMobileNav() {
-  const navToggle = document.getElementById('navToggle');
-  const navLinks = document.getElementById('navLinks');
-  if (!navToggle || !navLinks) return;
-
-  function setMenuOpen(isOpen) {
-    navLinks.classList.toggle('is-open', isOpen);
-    navToggle.setAttribute('aria-expanded', String(isOpen));
-    navToggle.setAttribute(
-      'aria-label',
-      isOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'
-    );
-  }
-
-  navToggle.addEventListener('click', () => {
-    setMenuOpen(!navLinks.classList.contains('is-open'));
-  });
-
-  navLinks.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      setMenuOpen(false);
-    });
-  });
-}
-
 function initCategoryFilter() {
   const categoryButtons = document.querySelectorAll('.category-card');
   const productCards = document.querySelectorAll('.product-card');
@@ -413,7 +388,6 @@ function initPreOrderModal() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  initMobileNav();
   initCategoryFilter();
   initLocationSwitcher();
   initTestimonialCarousel();
