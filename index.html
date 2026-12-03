@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Nay’s Treats — Sweet, savory, & thoughtful dimsum gifts in Bandung. Pre-order only max. H-1 sekitar UPI Setiabudi."
+  />
+  <title>Nay’s Treats — Dimsum &amp; Thoughtful Gifts</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Josefin+Sans:ital,wght@0,400;0,500;0,600;1,500&family=Playfair+Display:ital,wght@1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./css/main.css" />
+</head>
+<body>
+  <!-- ================= HEADER & NAVBAR ================= -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <nav class="nav-pill" aria-label="Navigasi utama">
+        <a href="#hero" class="nav-brand-mobile">Nay’s Treats</a>
+
+        <button
+          type="button"
+          class="nav-toggle"
+          id="navToggle"
+          aria-expanded="true"
+          aria-controls="navLinks"
+          aria-label="Tutup menu navigasi"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <ul class="nav-links is-open" id="navLinks">
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="#menu">Menu</a></li>
+        </ul>
+      </nav>
+
+      <button
+        type="button"
+        class="cart-fab"
+        id="openOrderBtn"
+        aria-label="Buka keranjang pre-order"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+          <path d="M3 6h18" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+        <span class="cart-badge" id="cartBadge" aria-live="polite" aria-atomic="true" hidden>0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= HERO SECTION ================= -->
+    <section class="hero" id="hero">
+      <div class="container hero-stage">
+        <div class="hero-deco hero-deco--left" aria-hidden="true">
+          <div class="hero-deco-backdrop"></div>
+          <div class="hero-deco-frame">
+            <img src="./images/illustration-steamer-transparent.png" alt="" />
+          </div>
+        </div>
+
+        <div class="hero-content">
+          <h1 class="hero-title">
+            <span>Selamat Datang di</span>
+            <span>Nay’s Treats!</span>
+          </h1>
+          <p class="hero-subtitle">Sweet, savory, &amp; thoughtful gifts in one place 💗</p>
+          <p class="hero-note">Cocok untuk hadiah &amp; self-reward! Pre-order only max. H-1</p>
+          <button type="button" class="btn-order-hero" id="heroOrderBtn">
+            ORDER!
+          </button>
+        </div>
+
+        <div class="hero-deco hero-deco--right" aria-hidden="true">
+          <div class="hero-deco-backdrop"></div>
+          <div class="hero-deco-frame">
+            <img src="./images/illustration-steamer-transparent.png" alt="" />
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-motto">
+        <img
+          src="./images/banner-motto.png"
+          alt="Maskot Nay’s Treats — Sepotong Keberuntungan di Setiap Gigitan"
+          class="hero-motto-img"
+        />
+      </div>
+      <svg class="about-wave" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
+        <path
+          d="M0 76c80-3 70-44 170-51 90-6 110 47 200 51 100 4 120-40 230-46 100-6 120 42 220 46 110 4 130-47 230-51 110-4 120 43 230 49 80 4 120-12 160-16v42H0Z"
+          fill="#ffffff"
+        />
+      </svg>
+    </section>
+
+    <!-- ================= ABOUT SECTION ================= -->
+    <section class="about" id="about">
+      <div class="container about-grid">
+        <div class="about-copy">
+          <img
+            src="./images/logo-nays-treats.png"
+            alt="Logo Nay’s Treats"
+            class="about-logo"
+          />
+          <p class="about-bio">
+            Nay’s Treat adalah bisnis kuliner skala mikro yang dijalankan oleh
+            <strong>Naila Nur Sya’diah</strong>, mahasiswa Pendidikan Fisika UPI
+            angkatan 2024. Bisnis dirintis sejak semester 2 dari kebiasaan
+            keluarga (orang tua punya kantin sekolah) dan kesukaan pada dimsum.
+          </p>
+        </div>
+
+        <div class="about-media">
+          <img
+            src="./images/owner-naila.png"
+            alt="Naila Nur Sya’diah, pemilik Nay’s Treats"
+            class="about-owner-img"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TESTIMONIALS BAND ================= -->
+    <section class="testimonials-band" aria-label="Testimoni pelanggan">
+      <div class="container testimonials-grid">
+        <article class="testimonial-card">
+          <div class="stars" aria-label="Rating 5 dari 5 bintang">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+          </div>
+          <blockquote class="testimonial-quote">
+            “Dimsumnya enak banget, apalagi kalo dimam siang-siang gais!”
+          </blockquote>
+          <p class="testimonial-author">@248 privates</p>
+        </article>
+
+        <article class="testimonial-card">
+          <div class="stars" aria-label="Rating 5 dari 5 bintang">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+          </div>
+          <blockquote class="testimonial-quote">
+            “Enak banget banget banget mana murah lagi, cinta banget!”
+          </blockquote>
+          <p class="testimonial-author">@kado0oyie</p>
+        </article>
+
+        <article class="testimonial-card">
+          <div class="stars" aria-label="Rating 5 dari 5 bintang">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+          </div>
+          <blockquote class="testimonial-quote">
+            “yuuuu yg daerah bandung beliii gaiss, benerann enak ga boong!!!!”
+          </blockquote>
+          <p class="testimonial-author">@hihams._</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= MENU SECTION ================= -->
+    <section class="menu-section" id="menu">
+      <div class="container">
+        <div class="menu-card-shell">
+          <div class="menu-header">
+            <div class="menu-heading">
+              <h2 class="section-display-title">MENU</h2>
+              <p class="menu-subtitle">Kategori Menu Nay’s Treats</p>
+            </div>
+
+            <div class="category-list" role="group" aria-label="Filter kategori menu">
+              <button
+                type="button"
+                class="category-card"
+                data-category="reguler"
+                aria-pressed="false"
+              >
+                <span class="category-thumb">
+                  <img src="./images/category-reguler-transparent.png" alt="Kategori Reguler" />
+                </span>
+                <span class="category-label">Reguler</span>
+              </button>
+
+              <button
+                type="button"
+                class="category-card"
+                data-category="supplier"
+                aria-pressed="false"
+              >
+                <span class="category-thumb">
+                  <img src="./images/category-supplier-transparent.png" alt="Kategori Supplier" />
+                </span>
+                <span class="category-label">Supplier</span>
+              </button>
+
+              <button
+                type="button"
+                class="category-card"
+                data-category="special"
+                aria-pressed="false"
+              >
+                <span class="category-thumb">
+                  <img src="./images/category-special-transparent.png" alt="Kategori Special" />
+                </span>
+                <span class="category-label">Special</span>
+              </button>
+            </div>
+          </div>
+
+          <h3 class="nays-choice-title">
+            <span>Nay’s</span>
+            <span>Choice</span>
+          </h3>
+
+          <div class="product-grid" id="productGrid">
+            <article class="product-card product-card--tilt-left" data-category="special" data-id="cake-mini">
+              <img
+                src="./images/menu-dimsum-cake-mini.png"
+                alt="Dimsum Cake Mini dengan topper Happy Birthday"
+                class="product-img"
+              />
+              <div class="product-scrim"></div>
+              <div class="product-meta">
+                <div class="product-info">
+                  <h4 class="product-name">Dimsum Cake Mini</h4>
+                  <p class="product-price">55k</p>
+                </div>
+                <button
+                  type="button"
+                  class="product-add-btn"
+                  aria-label="Tambah Dimsum Cake Mini ke pesanan"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </button>
+              </div>
+            </article>
+
+            <article class="product-card" data-category="supplier reguler" data-id="mentai-4">
+              <img
+                src="./images/menu-dimsum-mentai.png"
+                alt="Dimsum Mentai 4pcs dengan chili oil dan mayones"
+                class="product-img"
+              />
+              <div class="product-scrim"></div>
+              <div class="product-meta">
+                <div class="product-info">
+                  <h4 class="product-name">Dimsum Mentai 4pcs</h4>
+                  <p class="product-price">10k</p>
+                </div>
+                <button
+                  type="button"
+                  class="product-add-btn"
+                  aria-label="Tambah Dimsum Mentai 4pcs ke pesanan"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </button>
+              </div>
+            </article>
+
+            <article class="product-card product-card--tilt-slight" data-category="reguler" data-id="goreng-1">
+              <img
+                src="./images/menu-dimsum-goreng.png"
+                alt="Dimsum Goreng 1pcs isi keju lumer"
+                class="product-img product-img--goreng"
+              />
+              <div class="product-scrim"></div>
+              <div class="product-meta">
+                <div class="product-info">
+                  <h4 class="product-name">Dimsum Goreng 1pcs</h4>
+                  <p class="product-price">3k</p>
+                </div>
+                <button
+                  type="button"
+                  class="product-add-btn"
+                  aria-label="Tambah Dimsum Goreng 1pcs ke pesanan"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </button>
+              </div>
+            </article>
+
+            <article class="product-card" data-category="reguler" data-id="kukus-4">
+              <img
+                src="./images/menu-dimsum-kukus.png"
+                alt="Dimsum Kukus 4pcs dengan topping wortel dan nori"
+                class="product-img product-img--kukus"
+              />
+              <div class="product-scrim"></div>
+              <div class="product-meta">
+                <div class="product-info">
+                  <h4 class="product-name">Dimsum Kukus 4pcs</h4>
+                  <p class="product-price">9k</p>
+                </div>
+                <button
+                  type="button"
+                  class="product-add-btn"
+                  aria-label="Tambah Dimsum Kukus 4pcs ke pesanan"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </button>
+              </div>
+            </article>
+          </div>
+
+          <p class="menu-footer-caption">Produk paling best seller Nay’s treats!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= HOW TO ORDER SECTION ================= -->
+    <section class="how-to-order" id="how-to-order">
+      <div class="container order-steps-grid">
+        <div class="order-steps-intro">
+          <h2 class="section-display-title">HOW TO ORDER?</h2>
+          <span class="pill-badge">Sistem Pre-Order</span>
+        </div>
+
+        <div class="order-center-visual">
+          <img
+            src="./images/how-to-order-dimsum.png"
+            alt="Paket dimsum goreng Nay’s Treats lengkap dengan chili oil dan saus keju"
+            class="order-circle-img"
+          />
+        </div>
+
+        <ol class="order-steps-list">
+          <li class="step-pill">
+            <span class="step-number">1</span>
+            <span>Pilih Kategori Menu</span>
+          </li>
+          <li class="step-pill">
+            <span class="step-number">2</span>
+            <span>Pilih Menu Favoritmu</span>
+          </li>
+          <li class="step-pill">
+            <span class="step-number">3</span>
+            <span>Pre-Order Menu</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================= FIND / LOCATION SECTION ================= -->
+    <section class="location-section" id="contact">
+      <div class="container location-grid">
+        <div class="location-info">
+          <h2 class="location-title">Find Nay’s Treats</h2>
+          <div class="location-pills">
+            <button
+              type="button"
+              class="location-pill is-active"
+              data-location="upi"
+              aria-pressed="true"
+            >
+              UPI, Setiabudi
+            </button>
+            <button
+              type="button"
+              class="location-pill"
+              data-location="house"
+              aria-pressed="false"
+            >
+              Nay’s House
+            </button>
+          </div>
+        </div>
+
+        <div class="map-card">
+          <img
+            src="./images/map-upi-setiabudi.png"
+            alt="Peta lokasi Universitas Pendidikan Indonesia, Jl. Dr. Setiabudi Bandung"
+            class="map-img"
+          />
+          <div class="map-overlay">
+            <h3 class="map-place-title" id="mapPlaceTitle">
+              Indonesia University of Education
+            </h3>
+            <p class="map-place-address" id="mapPlaceAddress">
+              Jl. Dr. Setiabudi No.229, Isola, Kec. Sukasari, Kota Bandung, Jawa Barat 40154
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <img
+          src="./images/mascot-logo.png"
+          alt="Maskot Nay’s Treats"
+          class="footer-mascot"
+        />
+        <div>
+          <p class="footer-title">Nay’s Treats</p>
+          <p class="footer-tagline">Sweet, savory, &amp; thoughtful gifts in one place</p>
+        </div>
+      </div>
+
+      <ul class="footer-socials" aria-label="Media sosial Nay’s Treats">
+        <li>
+          <a href="#menu" class="social-link" id="footerWaLink">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+            <span>WhatsApp</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="social-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+            </svg>
+            <span>Instagram</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="social-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+            </svg>
+            <span>TikTok</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- ================= PRE-ORDER MODAL ================= -->
+  <div class="modal-backdrop" id="orderModal" hidden>
+    <div
+      class="modal-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle"
+    >
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Pre-Order Nay’s Treats</h2>
+        <button
+          type="button"
+          class="modal-close"
+          id="closeModalBtn"
+          aria-label="Tutup modal pesanan"
+        >
+          &times;
+        </button>
+      </div>
+
+      <p class="modal-subtitle">
+        Pre-order only maks. H-1. Pilih menu &amp; titik ambil lalu salin atau kirim pesan pesananmu!
+      </p>
+
+      <div class="modal-items" id="modalItems"></div>
+
+      <div class="modal-field">
+        <label for="pickupLocation">Titik Pengambilan</label>
+        <select id="pickupLocation">
+          <option value="UPI, Setiabudi">UPI, Setiabudi</option>
+          <option value="Nay’s House">Nay’s House</option>
+        </select>
+      </div>
+
+      <div class="modal-field">
+        <label for="customerName">Nama Pemesan</label>
+        <input type="text" id="customerName" placeholder="Contoh: Naila" />
+      </div>
+
+      <div class="modal-total-row">
+        <span>Estimasi Total</span>
+        <strong id="modalTotal">Rp 0</strong>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="copyOrderBtn">Salin Pesanan</button>
+        <a
+          href="#menu"
+          class="btn-primary"
+          id="sendWaBtn"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Pesan via WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/main.js"></script>
+</body>
+</html>
