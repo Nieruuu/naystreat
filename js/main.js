@@ -116,6 +116,177 @@ function initLocationSwitcher() {
   });
 }
 
+function initTestimonialCarousel() {
+  const viewport = document.getElementById('testimonialViewport');
+  const carousel = viewport?.closest('.testimonials-shell') || viewport;
+  const track = document.getElementById('testimonialTrack');
+  const currentEl = document.getElementById('testimonialCurrent');
+  const totalEl = document.getElementById('testimonialTotal');
+  const countEl = document.getElementById('testimonialCount');
+  const previousBtn = document.getElementById('testimonialPrev');
+  const nextBtn = document.getElementById('testimonialNext');
+  const pauseBtn = document.getElementById('testimonialPause');
+
+  if (!viewport || !track) return;
+
+  const slides = Array.from(track.querySelectorAll('.testimonial-card'));
+  if (slides.length === 0) return;
+
+  const prefersReducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
+  let activeIndex = 0;
+  let manuallyPaused = prefersReducedMotion;
+  let isHovered = false;
+  let isFocused = false;
+  let timer = null;
+
+  function updateSlide(index) {
+    activeIndex = (index + slides.length) % slides.length;
+    track.style.transform = `translateX(-${activeIndex * 100}%)`;
+
+    slides.forEach((slide, slideIndex) => {
+      slide.setAttribute('role', 'group');
+      slide.setAttribute('aria-roledescription', 'slide');
+      slide.setAttribute('aria-label', `Testimoni ${slideIndex + 1} dari ${slides.length}`);
+      slide.setAttribute('aria-hidden', String(slideIndex !== activeIndex));
+    });
+
+    if (currentEl) currentEl.textContent = String(activeIndex + 1).padStart(2, '0');
+    if (totalEl) totalEl.textContent = String(slides.length).padStart(2, '0');
+    countEl?.setAttribute('aria-label', `Testimoni ${activeIndex + 1} dari ${slides.length}`);
+  }
+
+  function resetTimer() {
+    window.clearInterval(timer);
+    timer = null;
+
+    if (
+      prefersReducedMotion ||
+      manuallyPaused ||
+      isHovered ||
+      isFocused ||
+      document.hidden ||
+      slides.length < 2
+    ) {
+      return;
+    }
+
+    timer = window.setInterval(() => updateSlide(activeIndex + 1), 5600);
+  }
+
+  updateSlide(0);
+  if (pauseBtn) {
+    pauseBtn.hidden = prefersReducedMotion || slides.length < 2;
+    pauseBtn.addEventListener('click', () => {
+      manuallyPaused = !manuallyPaused;
+      pauseBtn.textContent = manuallyPaused ? 'Putar' : 'Jeda';
+      pauseBtn.setAttribute(
+        'aria-label',
+        manuallyPaused ? 'Putar otomatis carousel testimoni' : 'Jeda carousel testimoni'
+      );
+      resetTimer();
+    });
+  }
+
+  previousBtn?.addEventListener('click', () => {
+    updateSlide(activeIndex - 1);
+    resetTimer();
+  });
+
+  nextBtn?.addEventListener('click', () => {
+    updateSlide(activeIndex + 1);
+    resetTimer();
+  });
+
+  viewport.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      updateSlide(activeIndex - 1);
+      resetTimer();
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      updateSlide(activeIndex + 1);
+      resetTimer();
+    }
+  });
+
+  carousel.addEventListener('pointerenter', () => {
+    isHovered = true;
+    resetTimer();
+  });
+  carousel.addEventListener('pointerleave', () => {
+    isHovered = false;
+    resetTimer();
+  });
+  carousel.addEventListener('focusin', () => {
+    isFocused = true;
+    resetTimer();
+  });
+  carousel.addEventListener('focusout', (event) => {
+    if (!carousel.contains(event.relatedTarget)) {
+      isFocused = false;
+      resetTimer();
+    }
+  });
+  document.addEventListener('visibilitychange', resetTimer);
+
+  resetTimer();
+}
+
+function initScrollReveal() {
+  const revealSelectors = [
+    '.hero-content',
+    '.hero-deco',
+    '.hero-motto',
+    '.about-copy',
+    '.about-media',
+    '.menu-heading',
+    '.category-card',
+    '.nays-choice-title',
+    '.product-card',
+    '.menu-footer-caption',
+    '.order-steps-intro',
+    '.order-center-visual',
+    '.step-pill',
+    '.location-info',
+    '.map-card',
+    '.footer-brand',
+    '.footer-socials',
+  ];
+  const revealElements = document.querySelectorAll(
+    [...revealSelectors, '[data-reveal]'].join(',')
+  );
+
+  if (
+    !('IntersectionObserver' in window) ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries, currentObserver) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-revealed');
+        currentObserver.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.12, rootMargin: '0px 0px -36px 0px' }
+  );
+
+  revealElements.forEach((element) => {
+    const siblingReveals = Array.from(element.parentElement.children).filter(
+      (sibling) => sibling.matches(revealSelectors.join(',')) || sibling.hasAttribute('data-reveal')
+    );
+    const siblingIndex = Math.max(0, siblingReveals.indexOf(element));
+    element.style.setProperty('--reveal-delay', `${Math.min(siblingIndex, 4) * 75}ms`);
+    element.classList.add('has-scroll-reveal', 'is-reveal-pending');
+    observer.observe(element);
+  });
+}
+
 function initPreOrderModal() {
   const modal = document.getElementById('orderModal');
   const modalItemsEl = document.getElementById('modalItems');
@@ -187,6 +358,7 @@ function initPreOrderModal() {
       row.className = 'modal-item-row';
 
       const info = document.createElement('div');
+      info.className = 'modal-item-info';
       const title = document.createElement('div');
       title.className = 'modal-item-name';
       title.textContent = item.name;
@@ -209,6 +381,8 @@ function initPreOrderModal() {
       const qtyText = document.createElement('span');
       qtyText.className = 'qty-value';
       qtyText.textContent = String(cart[item.id]);
+      qtyText.setAttribute('aria-live', 'polite');
+      qtyText.setAttribute('aria-atomic', 'true');
 
       const plusBtn = document.createElement('button');
       plusBtn.type = 'button';
@@ -321,5 +495,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initMobileNav();
   initCategoryFilter();
   initLocationSwitcher();
+  initTestimonialCarousel();
+  initScrollReveal();
   initPreOrderModal();
 });
