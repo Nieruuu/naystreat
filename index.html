@@ -204,12 +204,16 @@
               <p class="menu-subtitle">Kategori Menu Nay’s Treats</p>
             </div>
 
-            <div class="category-list" role="group" aria-label="Filter kategori menu">
+            <div class="category-list" role="tablist" aria-label="Kategori menu">
               <button
                 type="button"
-                class="category-card"
+                class="category-card is-active"
+                id="menu-tab-reguler"
+                role="tab"
                 data-category="reguler"
-                aria-pressed="false"
+                aria-selected="true"
+                aria-controls="productGrid"
+                tabindex="0"
               >
                 <span class="category-thumb">
                   <img src="./images/category-reguler-transparent.png" alt="Kategori Reguler" />
@@ -220,8 +224,12 @@
               <button
                 type="button"
                 class="category-card"
+                id="menu-tab-supplier"
+                role="tab"
                 data-category="supplier"
-                aria-pressed="false"
+                aria-selected="false"
+                aria-controls="productGrid"
+                tabindex="-1"
               >
                 <span class="category-thumb">
                   <img src="./images/category-supplier-transparent.png" alt="Kategori Supplier" />
@@ -232,8 +240,12 @@
               <button
                 type="button"
                 class="category-card"
+                id="menu-tab-special"
+                role="tab"
                 data-category="special"
-                aria-pressed="false"
+                aria-selected="false"
+                aria-controls="productGrid"
+                tabindex="-1"
               >
                 <span class="category-thumb">
                   <img src="./images/category-special-transparent.png" alt="Kategori Special" />
@@ -243,28 +255,25 @@
             </div>
           </div>
 
-          <h3 class="nays-choice-title">
-            <span>Nay’s</span>
-            <span>Choice</span>
-          </h3>
+          <h3 class="nays-choice-title" id="menuCategoryTitle">Menu Reguler</h3>
 
-          <div class="product-grid" id="productGrid">
-            <article class="product-card product-card--tilt-left" data-category="special" data-id="cake-mini">
+          <div class="product-grid" id="productGrid" role="tabpanel" aria-labelledby="menu-tab-reguler">
+            <article class="product-card product-card--tilt-left" data-category="reguler supplier" data-id="kukus-4">
               <img
-                src="./images/menu-dimsum-cake-mini.png"
-                alt="Dimsum Cake Mini dengan topper Happy Birthday"
-                class="product-img"
+                src="./images/menu-dimsum-kukus.png"
+                alt="Dimsum Kukus 4pcs dengan topping wortel dan nori"
+                class="product-img product-img--kukus"
               />
               <div class="product-scrim"></div>
               <div class="product-meta">
                 <div class="product-info">
-                  <h4 class="product-name">Dimsum Cake Mini</h4>
-                  <p class="product-price">55k</p>
+                  <h4 class="product-name">Dimsum Kukus 4pcs</h4>
+                  <p class="product-price">9k</p>
                 </div>
                 <button
                   type="button"
                   class="product-add-btn"
-                  aria-label="Tambah Dimsum Cake Mini ke pesanan"
+                  aria-label="Tambah Dimsum Kukus 4pcs ke pesanan"
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M12 5v14M5 12h14" />
@@ -273,31 +282,7 @@
               </div>
             </article>
 
-            <article class="product-card" data-category="supplier reguler" data-id="mentai-4">
-              <img
-                src="./images/menu-dimsum-mentai.png"
-                alt="Dimsum Mentai 4pcs dengan chili oil dan mayones"
-                class="product-img"
-              />
-              <div class="product-scrim"></div>
-              <div class="product-meta">
-                <div class="product-info">
-                  <h4 class="product-name">Dimsum Mentai 4pcs</h4>
-                  <p class="product-price">10k</p>
-                </div>
-                <button
-                  type="button"
-                  class="product-add-btn"
-                  aria-label="Tambah Dimsum Mentai 4pcs ke pesanan"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
-                </button>
-              </div>
-            </article>
-
-            <article class="product-card product-card--tilt-slight" data-category="reguler" data-id="goreng-1">
+            <article class="product-card product-card--tilt-slight" data-category="reguler supplier" data-id="goreng-1">
               <img
                 src="./images/menu-dimsum-goreng.png"
                 alt="Dimsum Goreng 1pcs isi keju lumer"
@@ -321,22 +306,22 @@
               </div>
             </article>
 
-            <article class="product-card" data-category="reguler" data-id="kukus-4">
+            <article class="product-card product-card--tilt-right" data-category="reguler supplier" data-id="mentai-1">
               <img
-                src="./images/menu-dimsum-kukus.png"
-                alt="Dimsum Kukus 4pcs dengan topping wortel dan nori"
-                class="product-img product-img--kukus"
+                src="./images/menu-dimsum-mentai.png"
+                alt="Dimsum Mentai dengan chili oil dan mayones"
+                class="product-img"
               />
               <div class="product-scrim"></div>
               <div class="product-meta">
                 <div class="product-info">
-                  <h4 class="product-name">Dimsum Kukus 4pcs</h4>
-                  <p class="product-price">9k</p>
+                  <h4 class="product-name">Dimsum Mentai 1pcs</h4>
+                  <p class="product-price">3k</p>
                 </div>
                 <button
                   type="button"
                   class="product-add-btn"
-                  aria-label="Tambah Dimsum Kukus 4pcs ke pesanan"
+                  aria-label="Tambah Dimsum Mentai 1pcs ke pesanan"
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M12 5v14M5 12h14" />
@@ -344,6 +329,79 @@
                 </button>
               </div>
             </article>
+
+            <article class="product-card product-card--tilt-left" data-category="special" data-id="cake-regular" hidden>
+              <img
+                src="./images/menu-dimsum-cake.png"
+                alt="Dimsum cake berisi dimsum saus mentai"
+                class="product-img"
+              />
+              <div class="product-scrim"></div>
+              <div class="product-meta">
+                <div class="product-info">
+                  <h4 class="product-name">Dimsum Cake</h4>
+                  <p class="product-price">95k</p>
+                </div>
+                <button
+                  type="button"
+                  class="product-add-btn"
+                  aria-label="Tambah Dimsum Cake ke pesanan"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </button>
+              </div>
+            </article>
+
+            <article class="product-card product-card--tilt-slight" data-category="special" data-id="cake-mini" hidden>
+              <img
+                src="./images/menu-dimsum-cake-mini-gift.png"
+                alt="Dimsum Cake Mini dalam kemasan hadiah dengan pita"
+                class="product-img"
+              />
+              <div class="product-scrim"></div>
+              <div class="product-meta">
+                <div class="product-info">
+                  <h4 class="product-name">Dimsum Cake Mini</h4>
+                  <p class="product-price">55k</p>
+                </div>
+                <button
+                  type="button"
+                  class="product-add-btn"
+                  aria-label="Tambah Dimsum Cake Mini ke pesanan"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </button>
+              </div>
+            </article>
+
+            <article class="product-card product-card--tilt-right" data-category="special" data-id="flower-mini" hidden>
+              <img
+                src="./images/menu-flower-dimsum-mini.png"
+                alt="Flower Dimsum Mini dalam kotak hadiah dengan buket bunga"
+                class="product-img"
+              />
+              <div class="product-scrim"></div>
+              <div class="product-meta">
+                <div class="product-info">
+                  <h4 class="product-name">Flower Dimsum Mini</h4>
+                  <p class="product-price">60k</p>
+                </div>
+                <button
+                  type="button"
+                  class="product-add-btn"
+                  aria-label="Tambah Flower Dimsum Mini ke pesanan"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </button>
+              </div>
+            </article>
+
           </div>
 
           <p class="menu-footer-caption">Produk paling best seller Nay’s treats!</p>

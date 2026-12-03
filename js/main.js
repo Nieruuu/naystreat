@@ -6,8 +6,10 @@
 const WHATSAPP_NUMBER = '6285810111375';
 
 const MENU_ITEMS = [
+  { id: 'cake-regular', name: 'Dimsum Cake', price: 95000 },
   { id: 'cake-mini', name: 'Dimsum Cake Mini', price: 55000 },
-  { id: 'mentai-4', name: 'Dimsum Mentai 4pcs', price: 10000 },
+  { id: 'flower-mini', name: 'Flower Dimsum Mini', price: 60000 },
+  { id: 'mentai-1', name: 'Dimsum Mentai 1pcs', price: 3000 },
   { id: 'goreng-1', name: 'Dimsum Goreng 1pcs', price: 3000 },
   { id: 'kukus-4', name: 'Dimsum Kukus 4pcs', price: 9000 },
 ];
@@ -36,29 +38,127 @@ function formatRupiah(amount) {
 function initCategoryFilter() {
   const categoryButtons = document.querySelectorAll('.category-card');
   const productCards = document.querySelectorAll('.product-card');
-  let activeCategory = null;
+  const productGrid = document.getElementById('productGrid');
+  const categoryTitle = document.getElementById('menuCategoryTitle');
+  if (!categoryButtons.length || !productCards.length) return;
+
+  let activeCategory = 'reguler';
+  let renderVersion = 0;
+  let transitionTimer;
+
+  function selectCategory(category, { animate = true } = {}) {
+    const selectedButton = Array.from(categoryButtons).find(
+      (button) => button.dataset.category === category
+    );
+    if (!selectedButton) return;
+
+    const previousVisibleCards = Array.from(productCards).filter((card) => !card.hidden);
+    const nextVisibleCards = Array.from(productCards).filter((card) =>
+      (card.dataset.category || '').split(/\s+/).includes(category)
+    );
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const canAnimate = animate && !reducedMotion && productGrid;
+
+    if (transitionTimer) {
+      window.clearTimeout(transitionTimer);
+      transitionTimer = undefined;
+    }
+    productGrid?.classList.remove('is-switching');
+    productCards.forEach((card) => card.classList.remove('is-entering'));
+
+    activeCategory = category;
+    categoryButtons.forEach((button) => {
+      const isCurrent = button === selectedButton;
+      button.classList.toggle('is-active', isCurrent);
+      button.setAttribute('aria-selected', String(isCurrent));
+      button.tabIndex = isCurrent ? 0 : -1;
+    });
+
+    productGrid?.setAttribute('aria-labelledby', selectedButton.id);
+    if (categoryTitle) {
+      const categoryName = selectedButton.querySelector('.category-label')?.textContent.trim();
+      categoryTitle.textContent = `Menu ${categoryName || category}`;
+    }
+
+    const currentRender = ++renderVersion;
+    const sameCards =
+      previousVisibleCards.length === nextVisibleCards.length &&
+      previousVisibleCards.every((card) => nextVisibleCards.includes(card));
+
+    function showSelectedCards(withEntrance) {
+      productCards.forEach((card) => {
+        const isVisible = nextVisibleCards.includes(card);
+        card.hidden = !isVisible;
+        card.inert = !isVisible;
+      });
+
+      if (!withEntrance) return;
+      void productGrid.offsetWidth;
+      nextVisibleCards.forEach((card, index) => {
+        card.style.setProperty('--card-enter-delay', `${index * 65}ms`);
+        card.classList.add('is-entering');
+      });
+    }
+
+    productCards.forEach((card) => {
+      if (!nextVisibleCards.includes(card)) card.inert = true;
+    });
+
+    if (!canAnimate) {
+      showSelectedCards(false);
+      return;
+    }
+
+    if (sameCards) {
+      window.requestAnimationFrame(() => {
+        if (currentRender === renderVersion) showSelectedCards(true);
+      });
+      return;
+    }
+
+    productGrid.classList.add('is-switching');
+    transitionTimer = window.setTimeout(() => {
+      if (currentRender !== renderVersion) return;
+      productGrid.classList.remove('is-switching');
+      showSelectedCards(true);
+      transitionTimer = undefined;
+    }, 170);
+  }
 
   categoryButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const selected = btn.dataset.category;
-      activeCategory = activeCategory === selected ? null : selected;
+      if (btn.dataset.category !== activeCategory) selectCategory(btn.dataset.category);
+    });
 
-      categoryButtons.forEach((item) => {
-        const isCurrent = item.dataset.category === activeCategory;
-        item.classList.toggle('is-active', isCurrent);
-        item.setAttribute('aria-pressed', String(isCurrent));
-      });
+    btn.addEventListener('keydown', (event) => {
+      const currentIndex = Array.from(categoryButtons).indexOf(btn);
+      let nextIndex;
 
-      productCards.forEach((card) => {
-        if (!activeCategory) {
-          card.classList.remove('is-dimmed');
-          return;
-        }
-        const categories = (card.dataset.category || '').split(/\s+/);
-        card.classList.toggle('is-dimmed', !categories.includes(activeCategory));
-      });
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+        nextIndex = (currentIndex + 1) % categoryButtons.length;
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+        nextIndex = (currentIndex - 1 + categoryButtons.length) % categoryButtons.length;
+      } else if (event.key === 'Home') {
+        nextIndex = 0;
+      } else if (event.key === 'End') {
+        nextIndex = categoryButtons.length - 1;
+      }
+
+      if (nextIndex === undefined) return;
+      event.preventDefault();
+      const nextButton = categoryButtons[nextIndex];
+      nextButton.focus();
+      selectCategory(nextButton.dataset.category);
     });
   });
+
+  productGrid?.addEventListener('animationend', (event) => {
+    if (event.animationName === 'product-card-enter') {
+      event.target.classList.remove('is-entering');
+    }
+  });
+
+  selectCategory(activeCategory, { animate: false });
 }
 
 function initLocationSwitcher() {
