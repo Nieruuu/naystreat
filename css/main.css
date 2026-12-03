@@ -2140,6 +2140,7 @@ blockquote {
   }
 
   .testimonials-band .testimonial-card {
+    aspect-ratio: 2 / 1;
     min-height: 160px;
     padding: 1rem 1.1rem;
     border-radius: 22px;
