@@ -2782,3 +2782,314 @@ blockquote {
     display: none;
   }
 }
+
+/* ==========================================================================
+   Interaktivitas prioritas sedang
+   ========================================================================== */
+
+/* --- Hero: parallax steamer --- */
+.hero-deco-frame {
+  translate: calc(var(--hero-px, 0) * 34px) calc(var(--hero-py, 0) * 22px);
+  transition: translate 0.7s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.hero-deco--right .hero-deco-frame {
+  translate: calc(var(--hero-px, 0) * -26px) calc(var(--hero-py, 0) * -18px);
+}
+
+/* --- Hero: tombol ORDER berkilau & sesekali bergoyang --- */
+.btn-order-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  animation: order-nudge 6s ease-in-out 2s infinite;
+}
+
+.btn-order-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.95) 48%,
+    transparent 66%
+  );
+  transform: translateX(-120%);
+  animation: order-shine 6s ease-in-out 2s infinite;
+  pointer-events: none;
+}
+
+.btn-order-hero:hover,
+.btn-order-hero:focus-visible {
+  animation-play-state: paused;
+}
+
+.btn-order-hero:hover::after {
+  animation: order-shine-fast 0.7s ease-out;
+}
+
+@keyframes order-shine {
+  0%,
+  62% {
+    transform: translateX(-120%);
+  }
+
+  80%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes order-shine-fast {
+  from {
+    transform: translateX(-120%);
+  }
+
+  to {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes order-nudge {
+  0%,
+  84%,
+  100% {
+    rotate: 0deg;
+    scale: 1;
+  }
+
+  87% {
+    rotate: -4deg;
+    scale: 1.06;
+  }
+
+  90% {
+    rotate: 3.5deg;
+  }
+
+  93% {
+    rotate: -2deg;
+  }
+
+  96% {
+    rotate: 1deg;
+    scale: 1;
+  }
+}
+
+/* --- Kartu produk: 3D tilt + kilau --- */
+.product-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(255, 255, 255, 0.32),
+    transparent 58%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.product-card.is-tilting {
+  z-index: 5;
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))
+    translateY(-7px) scale(1.03);
+  box-shadow: 0 20px 34px rgba(0, 0, 0, 0.26);
+  transition:
+    transform 140ms ease-out,
+    box-shadow 300ms ease,
+    opacity 560ms ease var(--reveal-delay, 0ms),
+    translate 560ms cubic-bezier(0.2, 0.7, 0.25, 1) var(--reveal-delay, 0ms);
+}
+
+.product-card.is-tilting::after {
+  opacity: 1;
+}
+
+/* --- Lokasi: transisi teks + tombol Maps --- */
+.map-place-title,
+.map-place-address {
+  transition:
+    opacity 0.2s ease,
+    translate 0.28s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.map-card.is-swapping .map-place-title,
+.map-card.is-swapping .map-place-address {
+  opacity: 0;
+  translate: 0 8px;
+}
+
+.map-card.is-swapping .map-place-address {
+  transition-delay: 30ms;
+}
+
+.map-img {
+  transition: scale 0.6s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.map-card.is-swapping .map-img {
+  scale: 1.04;
+}
+
+.map-open-link {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.95rem 0.5rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--white);
+  color: var(--brown-dark);
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 6px 16px rgba(77, 25, 0, 0.2);
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.map-open-link[hidden] {
+  display: none;
+}
+
+.map-open-link svg {
+  width: 18px;
+  height: 18px;
+  color: var(--crimson);
+  transition: color 0.2s ease;
+}
+
+.map-open-link:hover {
+  transform: translateY(-2px);
+  background-color: var(--crimson);
+  color: var(--white);
+}
+
+.map-open-link:hover svg {
+  color: var(--white);
+}
+
+.map-card.is-swapping .map-open-link {
+  opacity: 0;
+}
+
+@media (max-width: 520px) {
+  .map-open-link {
+    top: 0.35rem;
+    right: 0.35rem;
+    gap: 0.2rem;
+    padding: 0.2rem 0.45rem 0.2rem 0.35rem;
+    font-size: 0.5rem;
+    box-shadow: 0 3px 8px rgba(77, 25, 0, 0.2);
+  }
+
+  .map-open-link svg {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+/* --- Modal: sorot item terpilih, angka pop, total berhitung, petunjuk kosong --- */
+.modal-item-row {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.modal-item-row.has-qty {
+  background-color: var(--cream);
+  border-color: var(--crimson);
+  box-shadow: inset 4px 0 0 var(--crimson);
+}
+
+.modal-item-row.has-qty .qty-value {
+  color: var(--crimson);
+  font-weight: 700;
+}
+
+.qty-value {
+  display: inline-block;
+}
+
+.qty-value.is-popping {
+  animation: badge-pop 360ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.modal-total-row strong {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+
+.modal-total-row strong.is-ticking {
+  animation: total-tick 380ms ease-out;
+}
+
+@keyframes total-tick {
+  0% {
+    color: var(--crimson);
+    scale: 1;
+  }
+
+  35% {
+    color: var(--crimson);
+    scale: 1.08;
+  }
+
+  100% {
+    scale: 1;
+  }
+}
+
+.modal-empty-hint {
+  margin: 0 0 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px dashed #d9b598;
+  border-radius: 14px;
+  background-color: #fffaf5;
+  color: #765847;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.modal-empty-hint[hidden] {
+  display: none;
+}
+
+.modal-empty-hint strong {
+  color: var(--crimson);
+}
+
+/* --- Testimoni berhenti saat di-hover/fokus --- */
+@media (hover: hover) {
+  .testimonial-viewport:hover .testimonial-track.is-carousel-ready {
+    animation-play-state: paused;
+  }
+}
+
+.testimonial-viewport:focus-within .testimonial-track.is-carousel-ready {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-order-hero,
+  .btn-order-hero::after {
+    animation: none;
+  }
+
+  .hero-deco-frame {
+    translate: none;
+  }
+}

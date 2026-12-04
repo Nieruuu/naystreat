@@ -20,6 +20,8 @@ const LOCATIONS = {
     address:
       'Jl. Dr. Setiabudi No.229, Isola, Kec. Sukasari, Kota Bandung, Jawa Barat 40154',
     pickupLabel: 'UPI, Setiabudi',
+    mapsUrl:
+      'https://www.google.com/maps/search/?api=1&query=Universitas+Pendidikan+Indonesia%2C+Jl.+Dr.+Setiabudi+No.229%2C+Bandung',
   },
   house: {
     title: 'Nay’s House (Pre-Order Pickup)',
@@ -222,11 +224,36 @@ function initLocationSwitcher() {
   const pickupSelect = document.getElementById('pickupLocation');
   if (!titleEl || !addressEl) return;
 
+  const mapCard = titleEl.closest('.map-card');
+  let swapTimer;
+
+  // Tombol "Buka di Google Maps" (hanya untuk lokasi yang alamatnya publik)
+  const mapsLink = document.createElement('a');
+  mapsLink.className = 'map-open-link';
+  mapsLink.target = '_blank';
+  mapsLink.rel = 'noopener noreferrer';
+  mapsLink.innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Buka di Maps</span>';
+  mapCard?.appendChild(mapsLink);
+
+  function syncMapsLink(loc) {
+    mapsLink.hidden = !loc.mapsUrl;
+    if (loc.mapsUrl) {
+      mapsLink.href = loc.mapsUrl;
+      mapsLink.setAttribute('aria-label', `Buka ${loc.title} di Google Maps (tab baru)`);
+    }
+  }
+
+  const initialKey =
+    document.querySelector('.location-pill.is-active')?.dataset.location || 'upi';
+  syncMapsLink(LOCATIONS[initialKey] || LOCATIONS.upi);
+
   locationButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const key = btn.dataset.location;
       const loc = LOCATIONS[key];
       if (!loc) return;
+      const alreadyActive = btn.classList.contains('is-active');
 
       locationButtons.forEach((locationButton) => {
         const isActive = locationButton === btn;
@@ -234,8 +261,23 @@ function initLocationSwitcher() {
         locationButton.setAttribute('aria-pressed', String(isActive));
       });
 
-      titleEl.textContent = loc.title;
-      addressEl.textContent = loc.address;
+      const applyText = () => {
+        titleEl.textContent = loc.title;
+        addressEl.textContent = loc.address;
+        syncMapsLink(loc);
+      };
+
+      window.clearTimeout(swapTimer);
+      if (alreadyActive || prefersReducedMotion() || !mapCard) {
+        applyText();
+      } else {
+        // Teks lama memudar keluar, teks baru masuk
+        mapCard.classList.add('is-swapping');
+        swapTimer = window.setTimeout(() => {
+          applyText();
+          mapCard.classList.remove('is-swapping');
+        }, 200);
+      }
 
       if (pickupSelect) {
         pickupSelect.value = loc.pickupLabel;
@@ -483,12 +525,60 @@ function initPreOrderModal() {
     ].join('\n');
   }
 
+  const rowEls = new Map();
+  let displayedTotal = 0;
+  let totalFrame = 0;
+  let totalSettleTimer;
+
+  // Petunjuk saat keranjang masih kosong
+  const emptyHint = document.createElement('p');
+  emptyHint.className = 'modal-empty-hint';
+  emptyHint.innerHTML =
+    '<span aria-hidden="true">🥟</span> Belum ada menu dipilih. Tekan <strong>+</strong> untuk mulai meracik pesananmu!';
+  modalItemsEl.before(emptyHint);
+
+  // Total "berhitung" naik/turun menuju angka baru
+  function animateTotal(target) {
+    window.cancelAnimationFrame(totalFrame);
+    window.clearTimeout(totalSettleTimer);
+    const start = displayedTotal;
+
+    if (modal.hidden || start === target || prefersReducedMotion()) {
+      displayedTotal = target;
+      modalTotalEl.textContent = formatRupiah(target);
+      return;
+    }
+
+    restartAnimation(modalTotalEl, 'is-ticking');
+    const startTime = performance.now();
+    const duration = 380;
+
+    const step = (now) => {
+      const t = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - (1 - t) ** 3;
+      displayedTotal = Math.round((start + (target - start) * eased) / 100) * 100;
+      if (t === 1) displayedTotal = target;
+      modalTotalEl.textContent = formatRupiah(displayedTotal);
+      if (t < 1) totalFrame = window.requestAnimationFrame(step);
+    };
+    totalFrame = window.requestAnimationFrame(step);
+
+    // Jaga-jaga bila requestAnimationFrame tertahan (tab di background): angka akhir tetap benar.
+    totalSettleTimer = window.setTimeout(() => {
+      window.cancelAnimationFrame(totalFrame);
+      displayedTotal = target;
+      modalTotalEl.textContent = formatRupiah(target);
+    }, duration + 80);
+  }
+
   function updateSummary() {
     const total = MENU_ITEMS.reduce(
       (sum, item) => sum + item.price * cart[item.id],
       0
     );
-    modalTotalEl.textContent = formatRupiah(total);
+    animateTotal(total);
+    rowEls.forEach((row, id) => row.classList.toggle('has-qty', cart[id] > 0));
+    if (emptyHint) emptyHint.hidden = total > 0;
 
     const encoded = encodeURIComponent(buildOrderMessage());
     const baseWaUrl = WHATSAPP_NUMBER
@@ -503,10 +593,12 @@ function initPreOrderModal() {
 
   function renderModalItems() {
     modalItemsEl.innerHTML = '';
+    rowEls.clear();
 
     MENU_ITEMS.forEach((item) => {
       const row = document.createElement('div');
       row.className = 'modal-item-row';
+      rowEls.set(item.id, row);
 
       const info = document.createElement('div');
       info.className = 'modal-item-info';
@@ -544,12 +636,14 @@ function initPreOrderModal() {
       minusBtn.addEventListener('click', () => {
         if (setCartQty(item.id, cart[item.id] - 1)) {
           qtyText.textContent = String(cart[item.id]);
+          restartAnimation(qtyText, 'is-popping');
         }
       });
 
       plusBtn.addEventListener('click', () => {
         if (setCartQty(item.id, cart[item.id] + 1)) {
           qtyText.textContent = String(cart[item.id]);
+          restartAnimation(qtyText, 'is-popping');
         }
       });
 
@@ -975,6 +1069,79 @@ function scrollToAndHighlight(scrollTarget, highlightTarget) {
   window.setTimeout(highlight, 900);
 }
 
+function canUseHoverEffects() {
+  return (
+    !prefersReducedMotion() && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  );
+}
+
+/** Steamer di hero bergeser pelan mengikuti kursor (parallax). */
+function initHeroParallax() {
+  const hero = document.querySelector('.hero');
+  if (!hero || !canUseHoverEffects()) return;
+
+  let frame = 0;
+  let px = 0;
+  let py = 0;
+
+  const apply = () => {
+    frame = 0;
+    hero.style.setProperty('--hero-px', px.toFixed(3));
+    hero.style.setProperty('--hero-py', py.toFixed(3));
+  };
+  const schedule = () => {
+    if (!frame) frame = window.requestAnimationFrame(apply);
+  };
+
+  hero.addEventListener('pointermove', (event) => {
+    const rect = hero.getBoundingClientRect();
+    px = (event.clientX - rect.left) / rect.width - 0.5;
+    py = (event.clientY - rect.top) / rect.height - 0.5;
+    schedule();
+  });
+  hero.addEventListener('pointerleave', () => {
+    px = 0;
+    py = 0;
+    schedule();
+  });
+}
+
+/** Kartu produk miring 3D mengikuti posisi kursor, dengan kilau cahaya. */
+function initProductTilt() {
+  if (!canUseHoverEffects()) return;
+
+  document.querySelectorAll('.product-card').forEach((card) => {
+    let frame = 0;
+    let x = 0.5;
+    let y = 0.5;
+
+    const apply = () => {
+      frame = 0;
+      card.style.setProperty('--tilt-x', `${((0.5 - y) * 12).toFixed(2)}deg`);
+      card.style.setProperty('--tilt-y', `${((x - 0.5) * 14).toFixed(2)}deg`);
+      card.style.setProperty('--glare-x', `${(x * 100).toFixed(1)}%`);
+      card.style.setProperty('--glare-y', `${(y * 100).toFixed(1)}%`);
+    };
+
+    card.addEventListener('pointermove', (event) => {
+      const rect = card.getBoundingClientRect();
+      x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+      y = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+      card.classList.add('is-tilting');
+      if (!frame) frame = window.requestAnimationFrame(apply);
+    });
+
+    card.addEventListener('pointerleave', () => {
+      window.cancelAnimationFrame(frame);
+      frame = 0;
+      card.classList.remove('is-tilting');
+      ['--tilt-x', '--tilt-y', '--glare-x', '--glare-y'].forEach((prop) =>
+        card.style.removeProperty(prop)
+      );
+    });
+  });
+}
+
 function restartAnimation(element, className) {
   element.classList.remove(className);
   void element.offsetWidth;
@@ -998,4 +1165,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initNavHighlight();
   initAddToCartFeedback({ modalApi, headerApi });
   initOrderSteps({ modalApi });
+  initHeroParallax();
+  initProductTilt();
 });
