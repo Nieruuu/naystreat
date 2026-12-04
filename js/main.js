@@ -29,7 +29,61 @@ const LOCATIONS = {
   },
 };
 
-const cart = Object.fromEntries(MENU_ITEMS.map(({ id }) => [id, 0]));
+const CART_STORAGE_KEY = 'naysTreats.cart.v1';
+const MAX_ITEM_QTY = 99;
+
+const cart = loadCart();
+const cartListeners = new Set();
+
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function loadCart() {
+  const emptyCart = Object.fromEntries(MENU_ITEMS.map(({ id }) => [id, 0]));
+
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(CART_STORAGE_KEY) || 'null');
+    if (!saved || typeof saved !== 'object') return emptyCart;
+
+    MENU_ITEMS.forEach(({ id }) => {
+      const qty = Number(saved[id]);
+      if (Number.isInteger(qty) && qty > 0) emptyCart[id] = Math.min(qty, MAX_ITEM_QTY);
+    });
+  } catch {
+    // Storage bisa diblokir (mode privat, cookie dimatikan) — keranjang tetap jalan tanpa disimpan.
+  }
+
+  return emptyCart;
+}
+
+function saveCart() {
+  try {
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+  } catch {
+    // Abaikan: keranjang tetap tersimpan di memori selama halaman terbuka.
+  }
+}
+
+function getCartTotalQty() {
+  return Object.values(cart).reduce((sum, qty) => sum + qty, 0);
+}
+
+function setCartQty(id, qty) {
+  if (!Object.prototype.hasOwnProperty.call(cart, id)) return false;
+
+  const nextQty = Math.max(0, Math.min(MAX_ITEM_QTY, qty));
+  if (nextQty === cart[id]) return false;
+
+  cart[id] = nextQty;
+  saveCart();
+  cartListeners.forEach((listener) => listener(id));
+  return true;
+}
+
+function onCartChange(listener) {
+  cartListeners.add(listener);
+}
 
 function formatRupiah(amount) {
   return `Rp ${amount.toLocaleString('id-ID')}`;
@@ -392,16 +446,19 @@ function initPreOrderModal() {
   const sendWaBtn = document.getElementById('sendWaBtn');
   const closeModalBtn = document.getElementById('closeModalBtn');
 
-  if (!modal || !modalItemsEl || !modalTotalEl) return;
-
-  let previouslyFocusedElement = null;
-
   function updateBadge() {
-    const totalQty = Object.values(cart).reduce((sum, qty) => sum + qty, 0);
     if (!cartBadge) return;
+    const totalQty = getCartTotalQty();
     cartBadge.textContent = String(totalQty);
     cartBadge.hidden = totalQty === 0;
   }
+
+  updateBadge();
+  onCartChange(updateBadge);
+
+  if (!modal || !modalItemsEl || !modalTotalEl) return null;
+
+  let previouslyFocusedElement = null;
 
   function buildOrderMessage() {
     const chosen = MENU_ITEMS.filter((item) => cart[item.id] > 0);
@@ -440,9 +497,9 @@ function initPreOrderModal() {
     if (sendWaBtn) {
       sendWaBtn.href = `${baseWaUrl}?text=${encoded}`;
     }
-
-    updateBadge();
   }
+
+  onCartChange(updateSummary);
 
   function renderModalItems() {
     modalItemsEl.innerHTML = '';
@@ -485,17 +542,15 @@ function initPreOrderModal() {
       plusBtn.setAttribute('aria-label', `Tambah ${item.name}`);
 
       minusBtn.addEventListener('click', () => {
-        if (cart[item.id] > 0) {
-          cart[item.id] -= 1;
+        if (setCartQty(item.id, cart[item.id] - 1)) {
           qtyText.textContent = String(cart[item.id]);
-          updateSummary();
         }
       });
 
       plusBtn.addEventListener('click', () => {
-        cart[item.id] += 1;
-        qtyText.textContent = String(cart[item.id]);
-        updateSummary();
+        if (setCartQty(item.id, cart[item.id] + 1)) {
+          qtyText.textContent = String(cart[item.id]);
+        }
       });
 
       controls.append(minusBtn, qtyText, plusBtn);
@@ -511,6 +566,7 @@ function initPreOrderModal() {
       previouslyFocusedElement = document.activeElement;
     }
     renderModalItems();
+    document.dispatchEvent(new CustomEvent('ordermodal:open'));
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
     closeModalBtn?.focus();
@@ -556,17 +612,6 @@ function initPreOrderModal() {
     }
   });
 
-  document.querySelectorAll('.product-add-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const card = btn.closest('.product-card');
-      const id = card?.dataset.id;
-      if (id && Object.prototype.hasOwnProperty.call(cart, id)) {
-        cart[id] += 1;
-      }
-      openModal();
-    });
-  });
-
   pickupSelect?.addEventListener('change', updateSummary);
   customerInput?.addEventListener('input', updateSummary);
 
@@ -583,6 +628,364 @@ function initPreOrderModal() {
       window.prompt('Salin format pesanan di bawah ini:', buildOrderMessage());
     }
   });
+
+  return { open: openModal };
+}
+
+/**
+ * Header ikut turun saat halaman di-scroll: bersembunyi ketika scroll ke bawah,
+ * muncul lagi ketika scroll ke atas, supaya navbar & keranjang tetap terjangkau.
+ */
+function initFloatingHeader() {
+  const header = document.querySelector('.site-header');
+  if (!header) return { reveal() {} };
+
+  let lastScrollY = window.scrollY;
+  let holdVisibleUntil = 0;
+  let ticking = false;
+
+  function update() {
+    ticking = false;
+    const scrollY = window.scrollY;
+    const delta = scrollY - lastScrollY;
+    const floating = scrollY > 4;
+    const pastHeader = scrollY > header.offsetHeight + 40;
+
+    header.classList.toggle('is-floating', floating);
+
+    if (!pastHeader || performance.now() < holdVisibleUntil) {
+      header.classList.remove('is-tucked');
+    } else if (delta > 6) {
+      header.classList.add('is-tucked');
+    } else if (delta < -6) {
+      header.classList.remove('is-tucked');
+    }
+
+    if (Math.abs(delta) > 6 || !pastHeader) lastScrollY = scrollY;
+  }
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(update);
+    },
+    { passive: true }
+  );
+
+  // Fokus keyboard ke navbar/keranjang selalu memunculkan header.
+  header.addEventListener('focusin', () => header.classList.remove('is-tucked'));
+
+  update();
+
+  return {
+    reveal(holdMs = 1600) {
+      holdVisibleUntil = performance.now() + holdMs;
+      header.classList.remove('is-tucked');
+    },
+  };
+}
+
+function initNavHighlight() {
+  const links = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
+  const entries = links
+    .map((link) => ({ link, section: document.querySelector(link.getAttribute('href')) }))
+    .filter(({ section }) => section);
+  if (!entries.length) return;
+
+  // Urutkan sesuai posisi di halaman (urutan link navbar berbeda dengan urutan section).
+  entries.sort((a, b) =>
+    a.section.compareDocumentPosition(b.section) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+  );
+
+  let ticking = false;
+
+  function update() {
+    ticking = false;
+    const marker = window.innerHeight * 0.4;
+    const atBottom =
+      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+
+    let current = null;
+    entries.forEach((entry) => {
+      if (entry.section.getBoundingClientRect().top <= marker) current = entry;
+    });
+    if (atBottom) current = entries[entries.length - 1];
+
+    entries.forEach(({ link }) => {
+      const isCurrent = current?.link === link;
+      link.classList.toggle('is-current', isCurrent);
+      if (isCurrent) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  const requestUpdate = () => {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(update);
+  };
+
+  window.addEventListener('scroll', requestUpdate, { passive: true });
+  window.addEventListener('resize', requestUpdate);
+  update();
+}
+
+function initAddToCartFeedback({ modalApi, headerApi }) {
+  const cartButton = document.getElementById('openOrderBtn');
+  const cartBadge = document.getElementById('cartBadge');
+  const productCards = Array.from(document.querySelectorAll('.product-card[data-id]'));
+  if (!productCards.length) return;
+
+  // --- Penanda jumlah di tiap kartu produk ---
+  const chips = new Map();
+  productCards.forEach((card) => {
+    const chip = document.createElement('span');
+    chip.className = 'product-qty-chip';
+    chip.hidden = true;
+    chip.innerHTML = '<span aria-hidden="true"></span><span class="sr-only"></span>';
+    card.appendChild(chip);
+    chips.set(card.dataset.id, chip);
+  });
+
+  function renderChip(id, { pop = false } = {}) {
+    const chip = chips.get(id);
+    if (!chip) return;
+    const qty = cart[id] || 0;
+    chip.hidden = qty === 0;
+    chip.firstElementChild.textContent = `×${qty}`;
+    chip.lastElementChild.textContent = `${qty} di pesanan`;
+    if (pop && qty > 0) restartAnimation(chip, 'is-popping');
+  }
+
+  chips.forEach((_, id) => renderChip(id));
+  onCartChange((id) => renderChip(id, { pop: true }));
+
+  // --- Toast konfirmasi ---
+  const toast = document.createElement('div');
+  toast.className = 'cart-toast';
+  toast.hidden = true;
+  toast.innerHTML = `
+    <img class="cart-toast-thumb" alt="" />
+    <p class="cart-toast-text" role="status" aria-live="polite"></p>
+    <button type="button" class="cart-toast-action">Lihat pesanan</button>
+  `;
+  document.body.appendChild(toast);
+
+  const toastThumb = toast.querySelector('.cart-toast-thumb');
+  const toastText = toast.querySelector('.cart-toast-text');
+  const toastAction = toast.querySelector('.cart-toast-action');
+  let toastTimer;
+  let toastPaused = false;
+
+  function hideToast() {
+    window.clearTimeout(toastTimer);
+    toast.classList.remove('is-visible');
+    toastTimer = window.setTimeout(() => {
+      toast.hidden = true;
+    }, 260);
+  }
+
+  function scheduleHide() {
+    window.clearTimeout(toastTimer);
+    if (!toastPaused) toastTimer = window.setTimeout(hideToast, 3200);
+  }
+
+  function showToast(message, imgSrc) {
+    window.clearTimeout(toastTimer);
+    toastText.textContent = message;
+    if (imgSrc) toastThumb.src = imgSrc;
+    toastThumb.hidden = !imgSrc;
+    toast.hidden = false;
+    void toast.offsetWidth;
+    toast.classList.add('is-visible');
+    scheduleHide();
+  }
+
+  toast.addEventListener('pointerenter', () => {
+    toastPaused = true;
+    window.clearTimeout(toastTimer);
+  });
+  toast.addEventListener('pointerleave', () => {
+    toastPaused = false;
+    scheduleHide();
+  });
+  toast.addEventListener('focusin', () => {
+    toastPaused = true;
+    window.clearTimeout(toastTimer);
+  });
+  toast.addEventListener('focusout', () => {
+    toastPaused = false;
+    scheduleHide();
+  });
+  toastAction.addEventListener('click', () => modalApi?.open());
+  document.addEventListener('ordermodal:open', () => {
+    toastPaused = false;
+    if (!toast.hidden) hideToast();
+  });
+
+  // --- Animasi terbang ke keranjang ---
+  function bumpCart() {
+    if (cartButton) restartAnimation(cartButton, 'is-bumping');
+    if (cartBadge && !cartBadge.hidden) restartAnimation(cartBadge, 'is-bumping');
+  }
+
+  function flyToCart(sourceImg) {
+    if (!cartButton || !sourceImg || prefersReducedMotion() || !Element.prototype.animate) {
+      bumpCart();
+      return;
+    }
+
+    const header = cartButton.closest('.site-header');
+    const headerOffsetY = header
+      ? new DOMMatrixReadOnly(window.getComputedStyle(header).transform).m42
+      : 0;
+    const from = sourceImg.getBoundingClientRect();
+    const to = cartButton.getBoundingClientRect();
+    const size = Math.min(from.width, from.height, 120);
+    const startX = from.left + from.width / 2 - size / 2;
+    const startY = from.top + from.height / 2 - size / 2;
+    const dx = to.left + to.width / 2 - (startX + size / 2);
+    const dy = to.top - headerOffsetY + to.height / 2 - (startY + size / 2);
+
+    // Wrapper bergerak horizontal (linear), gambar bergerak vertikal (ease-in) → lintasan melengkung.
+    const flyer = document.createElement('div');
+    flyer.className = 'cart-flyer';
+    flyer.style.cssText = `left:${startX}px;top:${startY}px;width:${size}px;height:${size}px;`;
+    const img = document.createElement('img');
+    img.src = sourceImg.currentSrc || sourceImg.src;
+    img.alt = '';
+    flyer.appendChild(img);
+    document.body.appendChild(flyer);
+
+    const duration = 720;
+    flyer.animate(
+      [{ transform: 'translateX(0)' }, { transform: `translateX(${dx}px)` }],
+      { duration, easing: 'cubic-bezier(0.3, 0, 0.6, 1)', fill: 'forwards' }
+    );
+    const flight = img.animate(
+      [
+        { transform: 'translateY(0) scale(1) rotate(0deg)', opacity: 1 },
+        { transform: `translateY(${dy}px) scale(0.22) rotate(200deg)`, opacity: 0.85 },
+      ],
+      { duration, easing: 'cubic-bezier(0.55, -0.45, 0.75, 0.75)', fill: 'forwards' }
+    );
+
+    flight.onfinish = () => {
+      flyer.remove();
+      bumpCart();
+    };
+  }
+
+  document.querySelectorAll('.product-add-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('.product-card');
+      const id = card?.dataset.id;
+      const item = MENU_ITEMS.find((menuItem) => menuItem.id === id);
+      if (!item) return;
+
+      const productImg = card.querySelector('.product-img');
+      const imgSrc = productImg?.currentSrc || productImg?.src;
+
+      if (!setCartQty(id, cart[id] + 1)) {
+        showToast(`Maksimal ${MAX_ITEM_QTY} porsi untuk ${item.name}`, imgSrc);
+        return;
+      }
+
+      headerApi?.reveal();
+      flyToCart(productImg);
+      showToast(`${item.name} ditambahkan ke pesanan`, imgSrc);
+    });
+  });
+}
+
+function initOrderSteps({ modalApi }) {
+  const steps = Array.from(document.querySelectorAll('.order-steps-list .step-pill'));
+  const categoryList = document.querySelector('.category-list');
+  const productGrid = document.getElementById('productGrid');
+  if (steps.length < 3) return;
+
+  const actions = [
+    {
+      label: 'Lihat kategori menu',
+      run: () => scrollToAndHighlight(categoryList, categoryList),
+    },
+    {
+      label: 'Lihat daftar menu',
+      run: () => scrollToAndHighlight(productGrid, productGrid),
+    },
+    {
+      label: 'Buka form pre-order',
+      run: () => modalApi?.open(),
+    },
+  ];
+
+  steps.forEach((step, index) => {
+    const action = actions[index];
+    if (!action) return;
+
+    // Bungkus isi langkah dengan tombol agar bisa diklik & diakses keyboard.
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'step-pill-btn';
+    button.setAttribute('aria-describedby', `step-hint-${index}`);
+    button.append(...step.childNodes);
+
+    const hint = document.createElement('span');
+    hint.className = 'sr-only';
+    hint.id = `step-hint-${index}`;
+    hint.textContent = action.label;
+
+    step.append(button, hint);
+    step.classList.add('is-interactive');
+    button.addEventListener('click', action.run);
+  });
+}
+
+function scrollToAndHighlight(scrollTarget, highlightTarget) {
+  if (!scrollTarget) return;
+
+  const reducedMotion = prefersReducedMotion();
+  scrollTarget.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
+  if (!highlightTarget) return;
+
+  let started = false;
+  const highlight = () => {
+    if (started) return;
+    started = true;
+    window.clearTimeout(highlightTarget.attentionTimer);
+    highlightTarget.classList.remove('is-attention');
+    void highlightTarget.offsetWidth;
+    highlightTarget.classList.add('is-attention');
+    highlightTarget.attentionTimer = window.setTimeout(
+      () => highlightTarget.classList.remove('is-attention'),
+      1800
+    );
+  };
+
+  if (reducedMotion) {
+    highlight();
+    return;
+  }
+
+  if ('onscrollend' in window) {
+    window.addEventListener('scrollend', highlight, { once: true });
+  }
+  window.setTimeout(highlight, 900);
+}
+
+function restartAnimation(element, className) {
+  element.classList.remove(className);
+  void element.offsetWidth;
+  element.classList.add(className);
+
+  const onEnd = (event) => {
+    if (event.target !== element) return;
+    element.classList.remove(className);
+    element.removeEventListener('animationend', onEnd);
+  };
+  element.addEventListener('animationend', onEnd);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -590,5 +993,9 @@ document.addEventListener('DOMContentLoaded', () => {
   initLocationSwitcher();
   initTestimonialCarousel();
   initScrollReveal();
-  initPreOrderModal();
+  const headerApi = initFloatingHeader();
+  const modalApi = initPreOrderModal();
+  initNavHighlight();
+  initAddToCartFeedback({ modalApi, headerApi });
+  initOrderSteps({ modalApi });
 });

@@ -2305,3 +2305,480 @@ blockquote {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Interaktivitas tambahan: header melayang, navbar aktif, feedback keranjang,
+   langkah order yang bisa diklik
+   ========================================================================== */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- Header melayang --- */
+.site-header {
+  position: sticky;
+  top: 0;
+  transition:
+    background-color 0.25s ease,
+    transform 0.38s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.site-header.is-floating {
+  background-color: transparent;
+  pointer-events: none;
+}
+
+.site-header.is-floating .nav-pill,
+.site-header.is-floating .cart-fab {
+  pointer-events: auto;
+}
+
+.site-header.is-floating.is-tucked {
+  transform: translateY(calc(-100% - 1rem));
+}
+
+/* --- Navbar aktif sesuai section --- */
+.nav-links a {
+  position: relative;
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0.05rem;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--crimson);
+  transform: translateX(-50%) scale(0);
+  transition: transform 0.25s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.nav-links a.is-current {
+  color: var(--crimson);
+  background-color: var(--cream);
+}
+
+.nav-links a.is-current::after {
+  transform: translateX(-50%) scale(1);
+}
+
+@media (max-width: 520px) {
+  .nav-links a::after {
+    width: 4px;
+    height: 4px;
+    bottom: -0.05rem;
+  }
+}
+
+/* --- Feedback keranjang --- */
+.cart-fab.is-bumping {
+  animation: cart-bump 560ms cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+.cart-badge.is-bumping {
+  animation: badge-pop 420ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes cart-bump {
+  0% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.16) rotate(-10deg); }
+  50% { transform: scale(0.96) rotate(7deg); }
+  75% { transform: scale(1.04) rotate(-3deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes badge-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.45); }
+  100% { transform: scale(1); }
+}
+
+.cart-flyer {
+  position: fixed;
+  z-index: 90;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.cart-flyer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 4px solid var(--white);
+  box-shadow: 0 10px 22px rgba(77, 25, 0, 0.3);
+  will-change: transform, opacity;
+}
+
+.product-qty-chip {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  z-index: 1;
+  min-width: 2.4rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--peach);
+  border: 2px solid var(--brown-dark);
+  color: var(--brown-dark);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(77, 25, 0, 0.2);
+  pointer-events: none;
+}
+
+.product-qty-chip[hidden] {
+  display: none;
+}
+
+.product-qty-chip.is-popping {
+  animation: badge-pop 420ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@media (max-width: 520px) {
+  .product-qty-chip {
+    top: 0.35rem;
+    right: 0.35rem;
+    min-width: 1.6rem;
+    padding: 0.05rem 0.35rem;
+    border-width: 1.5px;
+    font-size: 0.6rem;
+  }
+}
+
+.cart-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  z-index: 80;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.55rem 0.5rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--brown-dark);
+  color: var(--white);
+  box-shadow: 0 14px 30px rgba(30, 17, 11, 0.3);
+  opacity: 0;
+  transform: translate(-50%, 140%);
+  transition:
+    opacity 0.22s ease,
+    transform 0.32s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.cart-toast[hidden] {
+  display: none;
+}
+
+.cart-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.cart-toast-thumb {
+  flex-shrink: 0;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--peach);
+}
+
+.cart-toast-thumb[hidden] {
+  display: none;
+}
+
+.cart-toast-text {
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.cart-toast-action {
+  flex-shrink: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 0.55rem 1rem;
+  background-color: var(--peach);
+  color: var(--brown-dark);
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.cart-toast-action:hover {
+  transform: translateY(-1px);
+  background-color: var(--white);
+}
+
+@media (max-width: 520px) {
+  .cart-toast {
+    gap: 0.5rem;
+  }
+
+  .cart-toast-thumb {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .cart-toast-text {
+    font-size: 0.78rem;
+  }
+
+  .cart-toast-action {
+    padding: 0.45rem 0.7rem;
+    font-size: 0.74rem;
+  }
+}
+
+/* --- Langkah "How to Order" yang bisa diklik --- */
+.step-pill.is-interactive {
+  position: relative;
+  transition:
+    opacity 560ms ease var(--reveal-delay, 0ms),
+    translate 560ms cubic-bezier(0.2, 0.7, 0.25, 1) var(--reveal-delay, 0ms),
+    transform 0.22s ease,
+    background-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.step-pill.is-interactive:hover,
+.step-pill.is-interactive:focus-within {
+  transform: translateX(6px);
+  background-color: var(--crimson);
+  box-shadow: 0 12px 22px rgba(152, 29, 48, 0.28);
+}
+
+.step-pill.is-interactive:has(.step-pill-btn:focus-visible) {
+  outline: 3px solid var(--crimson);
+  outline-offset: 3px;
+}
+
+.step-pill-btn {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Seluruh pill jadi area klik */
+.step-pill-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.step-pill-btn:focus-visible {
+  outline: none;
+}
+
+.step-pill.is-interactive .step-number {
+  transition: transform 0.22s ease;
+}
+
+.step-pill.is-interactive:hover .step-number,
+.step-pill.is-interactive:focus-within .step-number {
+  transform: scale(1.12) rotate(-8deg);
+}
+
+/* Sorotan saat langkah diklik */
+.category-list.is-attention .category-card {
+  animation: attention-pulse 0.85s ease 2;
+}
+
+.category-list.is-attention .category-card:nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.category-list.is-attention .category-card:nth-child(3) {
+  animation-delay: 180ms;
+}
+
+.product-grid.is-attention .product-card:not([hidden]) {
+  animation: attention-pulse 0.85s ease 2;
+}
+
+.product-grid.is-attention .product-card:not([hidden]):nth-child(3n + 2) {
+  animation-delay: 90ms;
+}
+
+.product-grid.is-attention .product-card:not([hidden]):nth-child(3n) {
+  animation-delay: 180ms;
+}
+
+@keyframes attention-pulse {
+  0%,
+  100% {
+    scale: 1;
+  }
+
+  40% {
+    scale: 1.06;
+    box-shadow:
+      0 0 0 4px var(--peach),
+      0 14px 26px rgba(152, 29, 48, 0.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .cart-toast {
+    transition: none;
+  }
+
+  .category-list.is-attention .category-card,
+  .product-grid.is-attention .product-card:not([hidden]) {
+    animation: none;
+    box-shadow:
+      0 0 0 4px var(--peach),
+      0 14px 26px rgba(152, 29, 48, 0.3);
+  }
+}
+
+/* --- Asap/steam di dimsum hero (ikut animasi dimsum-float karena berada di dalam .hero-deco) --- */
+.hero-deco-frame img {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-steam {
+  position: absolute;
+  left: 50%;
+  bottom: 82%;
+  z-index: 0;
+  width: 66%;
+  height: 60%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.hero-steam-wisp {
+  position: absolute;
+  bottom: 0;
+  width: 26%;
+  height: 100%;
+  opacity: 0;
+  transform-origin: 50% 100%;
+  filter: blur(2px);
+  animation: steam-rise 3.6s ease-out infinite;
+}
+
+.hero-steam-wisp:nth-child(1) {
+  left: 6%;
+  height: 78%;
+  animation-delay: -0.4s;
+}
+
+.hero-steam-wisp:nth-child(2) {
+  left: 37%;
+  animation-delay: -1.6s;
+  animation-duration: 4.2s;
+}
+
+.hero-steam-wisp:nth-child(3) {
+  left: 68%;
+  height: 86%;
+  animation-delay: -2.8s;
+}
+
+/* Asap dimsum kanan tidak sinkron dengan yang kiri */
+.hero-deco--right .hero-steam-wisp:nth-child(1) {
+  animation-delay: -1.9s;
+}
+
+.hero-deco--right .hero-steam-wisp:nth-child(2) {
+  animation-delay: -3.1s;
+}
+
+.hero-deco--right .hero-steam-wisp:nth-child(3) {
+  animation-delay: -0.9s;
+}
+
+.hero-steam-wisp svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: steam-sway 2.4s ease-in-out infinite alternate;
+}
+
+.hero-steam-wisp:nth-child(2) svg {
+  animation-duration: 2.9s;
+  animation-direction: alternate-reverse;
+}
+
+.hero-steam-wisp path {
+  fill: none;
+  stroke: rgba(255, 247, 239, 0.95);
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+@keyframes steam-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(28%) scale(0.7, 0.55);
+  }
+
+  25% {
+    opacity: 0.8;
+  }
+
+  65% {
+    opacity: 0.45;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-38%) scale(1.35, 1.1);
+  }
+}
+
+@keyframes steam-sway {
+  from {
+    transform: translateX(-14%) skewX(-6deg);
+  }
+
+  to {
+    transform: translateX(14%) skewX(6deg);
+  }
+}
+
+@media (max-width: 520px) {
+  .hero-steam-wisp {
+    filter: blur(1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-steam {
+    display: none;
+  }
+}
